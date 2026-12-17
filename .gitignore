@@ -1,0 +1,17 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.BtechProj/
+.venv/
+venv/
+
+# Raw image dataset & large serialized PyG .pt graph caches
+Tomato Leaf Disease/
+*.pt
+*.pth
+*.ckpt
+
+# OS files
+.DS_Store
+Thumbs.db
