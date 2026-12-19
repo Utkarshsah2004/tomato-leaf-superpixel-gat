@@ -1,51 +1,41 @@
 import os
 import random
+from pathlib import Path
 import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-
-from PIL import Image
-
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-
-from torch_geometric.data import Data
-from torch_geometric.loader import DataLoader
-from torch_geometric.nn import GCNConv, GATConv, global_mean_pool
-
-from skimage.segmentation import slic
-from skimage.color import rgb2lab
-
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import (
-    accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-    confusion_matrix,
-    classification_report
-)
 
 
-import networkx as nx
-'''
-SEED = 42
+DEFAULT_RELATIVE_DATA_DIR = Path("data") / "Tomato Leaf Disease"
 
-def setup_environment(seed=SEED):
-    print("PyTorch version:", torch.__version__)
-    print("CUDA available:", torch.cuda.is_available())
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print("Using device:", device)
+def get_data_dir(custom_dir=None) -> Path:
+    """Resolve dataset root directory portably without machine-specific paths.
 
+    Resolution priority:
+      1. Explicit `custom_dir` argument (e.g., `--data-dir` CLI flag)
+      2. `TOMATO_DATA_DIR` environment variable
+      3. `./data/Tomato Leaf Disease` relative to the repository root
+    """
+    if custom_dir:
+        return Path(custom_dir).expanduser().resolve()
+    env_dir = os.environ.get("TOMATO_DATA_DIR")
+    if env_dir:
+        return Path(env_dir).expanduser().resolve()
+    repo_root = Path(__file__).resolve().parent.parent
+    return (repo_root / DEFAULT_RELATIVE_DATA_DIR).resolve()
+
+
+def setup_environment(seed: int = 42, deterministic: bool = True) -> torch.device:
+    """Configure random seeds and optional strict CUDA/cuDNN determinism."""
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
+        torch.cuda.manual_seed(seed)
         torch.cuda.manual_seed_all(seed)
 
-    print("Random seed:", seed)
-    return device
-    
-    '''
+    if deterministic:
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
